@@ -67,7 +67,25 @@ function preview(fileId,imgId){$(fileId).onchange=e=>{let f=e.target.files[0];if
 preview('motionFile','motionPreview');preview('avatarFile','avatarPreview');preview('cartoonFile','cartoonPreview');
 $('sourceVideo').onchange=e=>{let f=e.target.files[0];if(!f)return;if(!f.type.startsWith('video/'))return alert('Please choose a video file.');$('sourceVideoPreview').src=URL.createObjectURL(f);$('sourceVideoPreview').style.display='block'};
 function output(id,title,txt){lastText=title+'\\n'+txt;$(id).style.display='block';$(id).innerHTML='<div class="scene"><span class="pill">'+title+'</span><p></p><button class="secondary">Copy prompt</button></div>';$(`${id} p`).textContent=txt;$(id+' button').onclick=()=>copy(txt)}
-function copy(t){if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>alert('Copied to clipboard'));else alert(t)}
+function copy(t){
+  if(navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(t).then(()=>{
+      let msg=document.getElementById('copyToast');
+      if(!msg){
+        msg=document.createElement('div');
+        msg.id='copyToast';
+        msg.textContent='✓ Copied!';
+        msg.style.cssText='position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#202b35;color:white;padding:12px 24px;border-radius:30px;z-index:9999;font-weight:bold;box-shadow:0 4px 18px #0008';
+        document.body.appendChild(msg);
+      }
+      msg.style.display='block';
+      clearTimeout(window.copyToastTimer);
+      window.copyToastTimer=setTimeout(()=>msg.style.display='none',2000);
+    }).catch(()=>alert('Copy failed'));
+  }else{
+    alert('Clipboard not supported');
+  }
+}
 function makeStory(){let s=$('storyText').value.trim();if(!s)return alert('Pehle story idea likho.');let dur=$('duration').value,lang=$('language').value,style=$('style').value,fmt=$('format').value;let n=dur==='30 seconds'?3:dur==='1 minute'?5:dur==='2 minutes'?7:dur==='3 minutes'?9:dur==='5 minutes'?12:dur==='7 minutes'?16:dur==='10 minutes'?22:dur==='12 minutes'?26:32;let parts=s.split(/(?<=[.!?।])\s+/).filter(Boolean);let beats=['Establish the world with a striking cinematic wide shot.','Introduce the hero and their goal.','Reveal a clue or complication.','Build tension through a visual action.','Show an emotional choice.','Escalate the conflict.','Deliver a surprising turning point.','Show the consequences.','Create a powerful climax.','End with a memorable final image.'];let arr=Array.from({length:n},(_,i)=>{let core=parts[Math.min(parts.length-1,Math.floor(i*parts.length/n))]||s;let vo=lang==='Hindi'?'और तभी कहानी एक नए मोड़ पर पहुँचती है। '+core:lang==='Hinglish'?'Aur tab kahani ek naye mod par pahunchti hai. '+core:'And then the story takes an unexpected turn. '+core;let pr=style+'. '+beats[i%beats.length]+' Visualize: '+core+' Keep character face, clothing and location consistent between scenes. Expressive cinematic acting, detailed environment, dynamic camera, professional lighting. Aspect ratio '+fmt+'. No text or logos.';return `SCENE ${i+1}\\nVOICEOVER (${lang}): ${vo}\\nAI VIDEO PROMPT: ${pr}`});lastText='REEL REIMAGINED STUDIO\\n'+arr.join('\\n\\n');$('scenes').innerHTML='';arr.forEach((t,i)=>{let d=document.createElement('div');d.className='scene';let p=document.createElement('p');p.textContent=t;let b=document.createElement('button');b.className='secondary';b.textContent='Copy scene';b.onclick=()=>copy(t);d.append(p,b);$('scenes').append(d)});$('storyResult').style.display='block'}
 $('makeStory').onclick=makeStory;$('copyStory').onclick=()=>copy(lastText);$('downloadStory').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lastText],{type:'text/plain'}));a.download='reel-reimagined-story.txt';a.click()};
 document.querySelectorAll('button[data-prompt]').forEach(b=>b.onclick=()=>{let k=b.dataset.prompt,txt='';if(k==='motion'){let f=$('motionFile').files[0];if(!f)return alert('Pehle photo upload karo.');txt='Animate the uploaded reference image into a '+$('motionLength').value+' video. Motion style: '+$('motionType').value+'. Direction: '+$('motionText').value+'. Preserve the subject identity, face, clothing and scene composition. Add natural physics, smooth movement and cinematic camera motion. Avoid face distortion, extra limbs, flicker and identity drift.';output('motionResult','IMAGE-TO-MOTION PROMPT',txt)}if(k==='avatar'){let f=$('avatarFile').files[0];if(!f)return alert('Pehle photo upload karo.');txt='Use the uploaded photo as a reference for a stylized avatar. Style: '+$('avatarStyle').value+'. Background: '+$('avatarBg').value+'. Instructions: '+$('avatarText').value+'. Preserve recognizable facial identity and natural proportions. High quality detailed portrait, clean composition, professional lighting.';output('avatarResult','AI AVATAR PROMPT',txt)}if(k==='cartoon'){txt='Create a '+$('cartoonStyle').value+' in the form of '+$('cartoonOutput').value+'. Description: '+$('cartoonText').value+'. If a reference photo is uploaded, use it only as a visual reference and preserve the intended character traits. Expressive design, polished colors, clear silhouette, consistent character details.';output('cartoonResult','CARTOON CREATION PROMPT',txt)}
