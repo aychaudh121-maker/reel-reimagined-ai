@@ -81,9 +81,9 @@ function copy(t){
       msg.style.display='block';
       clearTimeout(window.copyToastTimer);
       window.copyToastTimer=setTimeout(()=>msg.style.display='none',2000);
-    }).catch(()=>alert('Copy failed'));
+    }).catch(()=>{});
   }else{
-    alert('Clipboard not supported');
+    return;
   }
 }
 function makeStory(){let s=$('storyText').value.trim();if(!s)return alert('Pehle story idea likho.');let dur=$('duration').value,lang=$('language').value,style=$('style').value,fmt=$('format').value;let n=dur==='30 seconds'?3:dur==='1 minute'?5:dur==='2 minutes'?7:dur==='3 minutes'?9:dur==='5 minutes'?12:dur==='7 minutes'?16:dur==='10 minutes'?22:dur==='12 minutes'?26:32;let parts=s.split(/(?<=[.!?।])\s+/).filter(Boolean);let beats=['Establish the world with a striking cinematic wide shot.','Introduce the hero and their goal.','Reveal a clue or complication.','Build tension through a visual action.','Show an emotional choice.','Escalate the conflict.','Deliver a surprising turning point.','Show the consequences.','Create a powerful climax.','End with a memorable final image.'];let arr=Array.from({length:n},(_,i)=>{let core=parts[Math.min(parts.length-1,Math.floor(i*parts.length/n))]||s;let vo=lang==='Hindi'?'और तभी कहानी एक नए मोड़ पर पहुँचती है। '+core:lang==='Hinglish'?'Aur tab kahani ek naye mod par pahunchti hai. '+core:'And then the story takes an unexpected turn. '+core;let pr=style+'. '+beats[i%beats.length]+' Visualize: '+core+' Keep character face, clothing and location consistent between scenes. Expressive cinematic acting, detailed environment, dynamic camera, professional lighting. Aspect ratio '+fmt+'. No text or logos.';return `SCENE ${i+1}\\nVOICEOVER (${lang}): ${vo}\\nAI VIDEO PROMPT: ${pr}`});lastText='REEL REIMAGINED STUDIO\\n'+arr.join('\\n\\n');$('scenes').innerHTML='';arr.forEach((t,i)=>{let d=document.createElement('div');d.className='scene';let p=document.createElement('p');p.textContent=t;let b=document.createElement('button');b.className='secondary';b.textContent='Copy scene';b.onclick=()=>copy(t);d.append(p,b);$('scenes').append(d)});$('storyResult').style.display='block'}
