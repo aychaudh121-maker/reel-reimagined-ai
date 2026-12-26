@@ -1,4 +1,4 @@
-const CACHE = 'reel-ai-v3';
+const CACHE = 'reel-studio-v4';
 
 self.addEventListener('install', event => {
   event.waitUntil(

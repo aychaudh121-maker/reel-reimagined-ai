@@ -1,4 +1,4 @@
-REEL REIMAGINED AI STUDIO — Version 3 prototype
+REEL REIMAGINED STUDIO — Version 3 prototype
 
 Includes:
 - Text-to-story scene planner
